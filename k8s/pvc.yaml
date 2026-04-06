@@ -1,0 +1,66 @@
+# Static PV+PVC for Radarr config — backed by local configs/ on the host.
+# Changes made through the Radarr UI are written directly to ~/development/radarr/configs/
+# and persist across cluster resets with no backup/restore steps.
+# IMPORTANT: this path must be listed under extraMounts in ~/development/kubernetes/kind-config.yaml.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: radarr-config
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ""
+  hostPath:
+    path: /home/tostinat/development/radarr/configs
+  claimRef:
+    name: radarr-config
+    namespace: radarr
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: radarr-config
+  namespace: radarr
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+  storageClassName: ""
+  volumeName: radarr-config
+---
+# Static PV backed by the host's seagate drive (movie library).
+# IMPORTANT: kind nodes are Docker containers and cannot see host paths by default.
+# The path below requires the corresponding extraMount in ~/development/kubernetes/kind-config.yaml.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: radarr-data
+spec:
+  capacity:
+    storage: 2Ti
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ""
+  hostPath:
+    path: /mnt/seagate_2tb/media_server/data
+  claimRef:
+    name: radarr-data
+    namespace: radarr
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: radarr-data
+  namespace: radarr
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Ti
+  storageClassName: ""
+  volumeName: radarr-data
