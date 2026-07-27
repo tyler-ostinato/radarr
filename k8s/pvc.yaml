@@ -32,7 +32,7 @@ spec:
   storageClassName: ""
   volumeName: radarr-config
 ---
-# Static PV backed by the host's seagate drive (movie library).
+# Static PV backed by the mergerfs media pool (seagate 2TB + external 1TB).
 # IMPORTANT: kind nodes are Docker containers and cannot see host paths by default.
 # The path below requires the corresponding extraMount in ~/development/kubernetes/kind-config.yaml.
 apiVersion: v1
@@ -41,12 +41,12 @@ metadata:
   name: radarr-data
 spec:
   capacity:
-    storage: 2Ti
+    storage: 3Ti
   accessModes:
     - ReadWriteOnce
   storageClassName: ""
   hostPath:
-    path: /mnt/seagate_2tb/media_server/data
+    path: /mnt/media_pool
   claimRef:
     name: radarr-data
     namespace: radarr
@@ -61,6 +61,6 @@ spec:
     - ReadWriteOnce
   resources:
     requests:
-      storage: 2Ti
+      storage: 3Ti
   storageClassName: ""
   volumeName: radarr-data
